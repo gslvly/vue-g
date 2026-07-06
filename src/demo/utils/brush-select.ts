@@ -63,10 +63,24 @@ export const createBrushSelect = (
       canvas.viewport2Canvas(start),
       canvas.viewport2Canvas(end)
     );
-    const elements = canvas.document
-      .elementsFromBBox(minX, minY, maxX, maxY)
-      .filter(filter);
-    console.log(elements)
+    // elementsFromBBox 只按元素自身几何判断，Group 自身无几何不会被返回，
+    // 需从命中的子元素向上找符合 filter 的祖先
+    const elements = [
+      ...new Set(
+        canvas.document
+          .elementsFromBBox(minX, minY, maxX, maxY)
+          .map((v) => {
+            // 到 documentElement 为止，再往上是 Document，没有 hasAttribute 等元素方法
+            const root = canvas.document.documentElement;
+            let cur: DisplayObject | null = v;
+            while (cur && cur !== root && !filter(cur)) {
+              cur = cur.parentElement as DisplayObject | null;
+            }
+            return cur === root ? null : cur;
+          })
+          .filter((v): v is DisplayObject => !!v)
+      ),
+    ];
     handler.forEach((fn) => fn(elements));
     dom?.remove();
   };

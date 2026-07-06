@@ -47,7 +47,6 @@
 import { IEdge } from "../type";
 import { injectDataManager } from "./dataManager";
 import utils from "@antv/g-math";
-import gDom from "./g-dom.vue";
 
 import {
   normalVec,

@@ -7,8 +7,11 @@ const cleanSourceMap = (v: boolean) => {
     name: "cleanSourceMap",
     enforce: "post",
     transform(code: string) {
-      if (v) {
-        return code.replace("# sourceMappingURL=", "");
+      if (v && code.includes("# sourceMappingURL=")) {
+        return {
+          code: code.replace("# sourceMappingURL=", ""),
+          map: { mappings: "" },
+        };
       }
     },
   } as Plugin;

@@ -9,7 +9,6 @@
 </template>
 
 <script lang="ts" setup>
-import { Circle, Group } from "@antv/g";
 import normalNode from "./normal-node.vue";
 import normalEdge from "./normal-edge.vue";
 import obj from "../data.json";
@@ -25,10 +24,10 @@ window.data = data;
 const start = () => {
  
   requestAnimationFrame(start);
-  data.nodes.forEach((it) => {
-    it.x += (Math.random() > 0.5 ? 1 : -1) * Math.random() * 5;
-    it.y += (Math.random() > 0.5 ? 1 : -1) * Math.random() * 5;
-  });
+  // data.nodes.forEach((it) => {
+  //   it.x += (Math.random() > 0.5 ? 1 : -1) * Math.random() * 5;
+  //   it.y += (Math.random() > 0.5 ? 1 : -1) * Math.random() * 5;
+  // });
 };
 start()
 const node = manager.getNodeById(
