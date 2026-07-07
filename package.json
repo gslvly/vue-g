@@ -29,8 +29,10 @@
     "vue": "^3.5.39"
   },
   "devDependencies": {
+    "@gusheng/type-probe": "file:packages/type-probe",
     "@types/node": "^26.1.0",
     "sass-embedded": "^1.100.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vue-component-meta": "^3.3.6"
   }
 }

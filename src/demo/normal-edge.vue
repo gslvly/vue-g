@@ -46,7 +46,6 @@
 <script lang="ts" setup name="normalEdge">
 import { IEdge } from "../type";
 import { injectDataManager } from "./dataManager";
-import utils from "@antv/g-math";
 
 import {
   normalVec,
