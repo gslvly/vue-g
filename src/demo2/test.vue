@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import flexBox from "../demo/components/flex-box.vue";
+import flexBox from "../custom-render/components/g-flex-box.vue/index.js";
 const show = ref(false);
 // setInterval(() => {
 //   node.x = x + Math.random() * 800 * (Math.random() > 0.5 ? 1 : -1);

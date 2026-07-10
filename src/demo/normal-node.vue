@@ -18,7 +18,7 @@
         r: cfg.size,
       }"
     >
-      <flexBox :gap="1">
+      <g-flex-box :gap="1">
         <g-image
           id="icon"
           v-for="(it, i) in iconCount"
@@ -30,7 +30,7 @@
           }"
         ></g-image>
         <g-circle :style="{ fill: 'blue', r: 10 }"></g-circle>
-      </flexBox>
+      </g-flex-box>
     </g-circle>
     <g-image
       id="image"
@@ -42,7 +42,6 @@
       }"
       v-if="cfg.image"
     ></g-image>
-
     <g-text v-else :text="cfg.label"></g-text>
   </g-group>
 </template>
@@ -53,8 +52,8 @@ import { FederatedMouseEvent, Group } from "@antv/g";
 
 import icon from "./icons/icon-browser-LANTCH.svg?url";
 import { INode } from "../type";
-import flexBox from "./components/flex-box.vue";
-import { vDragNode } from "./utils/node-drag";
+import GFlexBox from "../custom-render/components/g-flex-box.vue";
+import { vDragNode } from "../custom-render/utils/node-drag.ts";
 
 const props = defineProps<{
   node: INode;

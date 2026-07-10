@@ -55,9 +55,9 @@ import {
   transform,
   translate,
   unitVec,
-} from "./utils/math";
-import { arrow } from "./utils/shape";
-import { randomColor } from "./utils/tool";
+} from "../custom-render/utils/math";
+import { arrow } from "../custom-render/utils/shape";
+import { randomColor } from "../custom-render/utils/tool";
 const { getNodeById } = injectDataManager();
 const props = defineProps<{
   edge: IEdge;

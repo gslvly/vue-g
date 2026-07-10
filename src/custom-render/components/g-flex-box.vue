@@ -9,7 +9,6 @@
 defineOptions({ name: "g-flexbox" });
 
 import { DisplayObject, type Group } from "@antv/g";
-import { sumBy } from "lodash-es";
 
 const props = withDefaults(
   defineProps<{
@@ -19,10 +18,13 @@ const props = withDefaults(
   {
     direction: "row",
     gap: 0,
-  }
+  },
 );
 
 const group = ref<InstanceType<typeof Group>>();
+const sumBy = <T,>(arr: T[], getVal: (v: T) => number) => {
+  return arr.reduce((a, b) => a + getVal(b), 0);
+};
 
 const getChildren = () => {
   if (!group.value) return;

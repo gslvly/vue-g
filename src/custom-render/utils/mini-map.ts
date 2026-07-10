@@ -1,6 +1,6 @@
-import { Canvas, CanvasEvent, RenderReason } from "@antv/g";
+import { Canvas, RenderReason } from "@antv/g";
 import { Renderer } from "@antv/g-canvas";
-import { debounce, last } from "lodash-es";
+import { debounce } from "lodash-es";
 
 /**需要从外部updateCanvas小地图 */
 export const createMiniMap = (
@@ -12,13 +12,24 @@ export const createMiniMap = (
   minimap.className = "mini-map";
   minimap.style.cssText = `width:${opt.width}px;height:${opt.height}px;background:#fff;position:relative;overflow:hidden;user-select:none`;
   dom.appendChild(minimap);
-  const image = new Image();
-  minimap.appendChild(image);
-  image.width = opt.width;
-  image.height = opt.height;
 
   const contextServer = gCanvas.getContextService();
   const renderContext = gCanvas.getRenderingContext();
+
+  // 离屏小地图 canvas：只创建一次并复用，直接作为显示层
+  // （避免每次更新都 new Canvas/new Renderer/destroy，也省掉 toDataURL 的 PNG 编码）
+  const minimapCanvas = new Canvas({
+    container: minimap,
+    width: opt.width,
+    height: opt.height,
+    renderer: new Renderer(),
+  });
+  const minimapCamera = minimapCanvas.getCamera();
+  // 让画布本身不拦截指针事件，保证上层 rect 可拖拽
+  const minimapEl = minimapCanvas.getContextService().getDomElement() as
+    | HTMLCanvasElement
+    | null;
+  if (minimapEl && "style" in minimapEl) minimapEl.style.pointerEvents = "none";
 
   const rect = document.createElement("div");
   rect.style.border = "1px solid red";
@@ -27,35 +38,32 @@ export const createMiniMap = (
 
   let scaleRatio = 1;
   let bBox = { x: 0, y: 0, width: 0, height: 0 };
+  // 上一次挂到小地图上的克隆节点，更新时先移除再挂新的
+  let prevClone: ReturnType<Canvas["getRoot"]> | null = null;
 
   const genImage = debounce(() => {
     const g = gCanvas.getRoot().cloneNode(true);
     bBox = g.getBBox();
-    const minimapCanvas = new Canvas({
-      container: minimap,
-      width: opt.width,
-      height: opt.height,
-      renderer: new Renderer(),
-    });
     // 根据小图长宽计算缩放
     scaleRatio = Math.min(
       opt.width / Math.max(bBox.width, 1),
       opt.height / Math.max(bBox.height, 1)
     );
+
+    prevClone?.remove();
+    prevClone = g;
     minimapCanvas.appendChild(g);
-    const camera = minimapCanvas.getCamera();
-    camera.setPosition(bBox.width / 2 + bBox.x, bBox.height / 2 + bBox.y, 500);
-    camera.setZoom(scaleRatio);
+
+    minimapCamera.setPosition(
+      bBox.width / 2 + bBox.x,
+      bBox.height / 2 + bBox.y,
+      500
+    );
+    minimapCamera.setZoom(scaleRatio);
     minimapCanvas.render();
-    minimapCanvas
-      .getContextService()
-      .toDataURL({ encoderOptions: 1, type: "image/png" })
-      .then((res) => {
-        image.src = res;
-      });
-    minimapCanvas.destroy(true);
+
     genRect();
-  }, 500);
+  }, 100);
 
   const genRect = () => {
     const nativeCanvas = contextServer.getDomElement();
@@ -130,24 +138,27 @@ export const createMiniMap = (
   document.addEventListener("mousemove", onMouseMove);
   document.addEventListener("mouseup", onMouseUp);
 
-  gCanvas.getRenderingService().hooks.endFrame.tap("", () => {
-    // console.log("anter");
+  // SyncHook 没有 untap，用标志位在销毁后短路，避免继续操作已销毁的资源
+  let destroyed = false;
+  const onEndFrame = () => {
+    if (destroyed) return;
     if (renderContext.renderReasons.has(RenderReason.DISPLAY_OBJECT_CHANGED)) {
       genImage();
     }
     if (renderContext.renderReasons.has(RenderReason.CAMERA_CHANGED)) {
       genRect();
     }
-    if (renderContext.renderReasons.has(RenderReason.NONE)) {
-      genImage();
-    }
-  });
+  };
+  gCanvas.getRenderingService().hooks.endFrame.tap("minimap", onEndFrame);
 
   return {
     destroy: () => {
-      minimap.remove();
+      destroyed = true;
+      genImage.cancel();
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", onMouseUp);
+      minimapCanvas.destroy(true);
+      minimap.remove();
     },
   };
 };

@@ -16,6 +16,9 @@ const cleanSourceMap = (v: boolean) => {
     },
   } as Plugin;
 };
+// g- 开头但实际是 .vue 封装组件的标签，需按组件解析
+const gComponentTags = new Set(["g-dom", "g-flex-box"]);
+
 export default defineConfig({
   build: {
     sourcemap: "hidden",
@@ -39,7 +42,8 @@ export default defineConfig({
       template: {
         compilerOptions: {
           isCustomElement: (tag) => {
-            if (tag === "g-dom") return false;
+            // 这些 g- 标签是 .vue 封装组件，要走组件解析而非自定义渲染器的 createElement
+            if (gComponentTags.has(tag)) return false;
             if (tag.startsWith("g-")) return true;
           },
         },

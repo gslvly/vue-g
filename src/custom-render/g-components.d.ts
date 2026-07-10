@@ -27,7 +27,6 @@ declare module "vue" {
     GPolyline: DefineComponent<ConstructorParameters<typeof Polyline>[0]>;
     GPolygon: DefineComponent<ConstructorParameters<typeof Polygon>[0]>;
     GText: DefineComponent<ConstructorParameters<typeof Text>[0]>;
-    GPolygon: DefineComponent<ConstructorParameters<typeof Polygon>[0]>;
     GHtml: DefineComponent<ConstructorParameters<typeof HTML>[0]>;
     GEllipse: DefineComponent<ConstructorParameters<typeof Ellipse>[0]>;
   }
